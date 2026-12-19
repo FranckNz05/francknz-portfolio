@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Franck Nz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+  /* Layout concept: single dark "terminal-grade" canvas, left-weighted editorial hero,
+     orange as the only accent, mono type for the machine-read details (stats, tags, eyebrows). */
+  :root {
+    --bg:#0c0e12; --bg-2:#10131a; --surface:#161a22; --surface-2:#1c222c;
+    --line:#262d39; --line-2:#333c4a;
+    --fg:#eef1f6; --muted:#9aa4b2; --faint:#6a7382;
+    --accent:#ff6a1a; --accent-2:#ffb14d; --accent-soft:rgba(255,106,26,.12);
+    --glow:rgba(255,106,26,.35);
+    --font-display:"Sora", system-ui, sans-serif;
+    --font-body:"Manrope", system-ui, -apple-system, sans-serif;
+    --font-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+    color-scheme: dark;
+    --ts:#4a9bf0; --php:#8a8fd6; --dart:#2bc4bd; --py:#ffd43b; --html:#e8622e; --next:#e8ecf2; --cs:#9b5de5;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body::after {
+    content:""; position: fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(60vw 60vw at 82% -5%, rgba(255,106,26,.10), transparent 60%),
+      radial-gradient(50vw 50vw at -10% 110%, rgba(255,106,26,.06), transparent 60%),
+      linear-gradient(var(--bg), var(--bg));
+  }
+  body::before {
+    content:""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    z-index: 60; background: rgba(12,14,18,.92);
+  }
+
+  .wrap { width: min(1140px, 100%); margin-inline: auto;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  h1,h2,h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+  p { margin: 0; }
+
+  .eyebrow { font-family: var(--font-mono); font-size: .76rem; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--accent); display: inline-flex; align-items: center; gap: .6rem; }
+  .eyebrow::before { content:""; width: 26px; height: 1px; background: var(--accent); display:inline-block; }
+
+  .btn { font-family: var(--font-body); font-weight: 600; font-size: .95rem; cursor: pointer;
+    border-radius: 10px; padding: .8rem 1.3rem; display: inline-flex; align-items: center; gap: .55rem;
+    border: 1px solid transparent; transition: transform .18s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease; }
+  .btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #ff8a3d); color: #140a02;
+    box-shadow: 0 10px 30px -12px var(--glow); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px var(--glow); }
+  .btn-ghost { border-color: var(--line-2); color: var(--fg); background: transparent; }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  /* NAV */
+  header.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+    background: rgba(12,14,18,.72); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .85rem; }
+  .brand { display: flex; align-items: center; gap: .6rem; font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; }
+  .brand .mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), #ff9a4d); color:#140a02; font-size: .95rem; box-shadow: 0 8px 20px -10px var(--glow); }
+  .brand small { color: var(--faint); font-family: var(--font-mono); font-weight: 400; font-size: .7rem; letter-spacing:.08em; }
+  nav.links { display: flex; align-items: center; gap: 1.6rem; }
+  nav.links a { font-size: .92rem; color: var(--muted); font-weight: 500; position: relative; padding: .2rem 0; }
+  nav.links a:hover { color: var(--fg); }
+  nav.links a::after { content:""; position:absolute; left:0; bottom:-2px; height:2px; width:0; background: var(--accent); transition: width .22s ease; }
+  nav.links a:hover::after { width:100%; }
+  .nav-cta { display: flex; align-items: center; gap: .8rem; }
+  .nav-toggle { display: none; background: var(--surface); border: 1px solid var(--line-2); color: var(--fg);
+    width: 42px; height: 42px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; }
+  #mobile-menu { display: none; flex-direction: column; gap: .2rem; padding-bottom: .8rem; }
+  #mobile-menu a { padding: .7rem .4rem; color: var(--muted); border-radius: 8px; font-weight: 500; }
+  #mobile-menu a:hover { color: var(--fg); background: var(--surface); }
+
+  /* SECTIONS */
+  section { padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .sec-head { display: flex; flex-direction: column; gap: .9rem; margin-bottom: 2.6rem; }
+  .sec-head h2 { font-size: clamp(1.8rem, 4.2vw, 2.6rem); font-weight: 700; letter-spacing: -.02em; }
+  .sec-head p { color: var(--muted); max-width: 56ch; }
+  .accent { color: var(--accent); }
+
+  /* HERO */
+  .hero { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(2rem,5vw,4rem); align-items: center; }
+  .hero-copy { display: flex; flex-direction: column; gap: 1.4rem; animation: rise .7s ease both; }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); font-weight: 800; letter-spacing: -.03em; }
+  .hero h1 .ln2 { color: var(--accent); }
+  .role { font-family: var(--font-mono); color: var(--muted); font-size: clamp(.95rem,2.4vw,1.1rem); }
+  .role .typed { color: var(--fg); border-right: 2px solid var(--accent); padding-right: 2px; }
+  .lead { color: var(--muted); font-size: 1.06rem; max-width: 54ch; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .9rem; color: var(--muted); }
+  .hero-meta span { display: inline-flex; align-items: center; gap: .5rem; }
+  .hero-meta svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: .3rem; }
+  .socials { display: flex; gap: .7rem; margin-top: .4rem; flex-wrap: wrap; }
+  .socials a { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); display: grid; place-items: center;
+    color: var(--muted); background: var(--surface); transition: all .2s ease; }
+  .socials a:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-3px); }
+  .socials svg { width: 19px; height: 19px; }
+
+  .hero-portrait { position: relative; justify-self: center; width: min(360px, 82vw); aspect-ratio: 1; animation: rise .7s .1s ease both; }
+  .portrait-frame { position: absolute; inset: 8%; border-radius: 50%; overflow: hidden;
+    border: 1px solid var(--line-2); box-shadow: 0 30px 70px -30px rgba(0,0,0,.8), inset 0 0 0 6px rgba(255,255,255,.02); }
+  .portrait-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: saturate(1.05) contrast(1.03); }
+  .glow-blob { position: absolute; inset: -6%; border-radius: 50%;
+    background: radial-gradient(circle at 70% 30%, var(--glow), transparent 55%); filter: blur(10px); z-index:-1; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; }
+  .ring svg { width: 100%; height: 100%; }
+  .ring .dot { fill: var(--accent); }
+  .spin { transform-origin: 50% 50%; animation: spin 18s linear infinite; }
+  .spin-rev { transform-origin: 50% 50%; animation: spin 26s linear infinite reverse; }
+  .float-chip { position: absolute; background: var(--surface-2); border: 1px solid var(--line-2);
+    border-radius: 12px; padding: .55rem .8rem; font-family: var(--font-mono); font-size: .76rem; color: var(--fg);
+    box-shadow: 0 16px 34px -18px rgba(0,0,0,.8); display: flex; align-items: center; gap: .5rem; }
+  .float-chip .d { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .chip-a { top: 6%; left: -6%; animation: bob 5s ease-in-out infinite; }
+  .chip-b { bottom: 10%; right: -8%; animation: bob 6s ease-in-out infinite .6s; }
+
+  @keyframes rise { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform:none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-9px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-copy,.hero-portrait{ animation:none; }
+    .spin,.spin-rev,.chip-a,.chip-b{ animation:none; }
+    .role .typed{ border-right: none; }
+  }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-top: 3.4rem; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.3rem 1.2rem; }
+  .stat .n { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg,var(--accent),var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat .l { color: var(--muted); font-size: .84rem; margin-top: .25rem; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: clamp(2rem,5vw,3.5rem); align-items: start; }
+  .about-copy p { color: var(--muted); margin-bottom: 1rem; }
+  .about-copy strong { color: var(--fg); font-weight: 600; }
+  .id-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.4rem; display: flex; flex-direction: column; gap: .2rem; }
+  .id-row { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+  .id-row:last-child { border-bottom: none; }
+  .id-row .k { color: var(--faint); font-family: var(--font-mono); font-size: .8rem; flex: none; }
+  .id-row .v { color: var(--fg); font-weight: 500; text-align: right; }
+  .id-row .v.ok { color: var(--accent); }
+
+  /* EXPERIENCE */
+  .timeline { display: flex; flex-direction: column; gap: 1rem; }
+  .exp { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.4rem 1.5rem;
+    display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; transition: border-color .2s ease, background .2s ease; }
+  .exp:hover { border-color: var(--line-2); background: var(--surface-2); }
+  .exp .when { font-family: var(--font-mono); font-size: .76rem; color: var(--accent); white-space: nowrap; padding-top: .2rem; }
+  .exp h3 { font-size: 1.1rem; font-weight: 600; }
+  .exp .org { color: var(--muted); font-size: .9rem; margin: .15rem 0 .6rem; }
+  .exp p { color: var(--muted); font-size: .92rem; }
+  .exp .exp-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+  .exp .exp-tags span { font-family: var(--font-mono); font-size: .72rem; color: var(--faint); background: var(--bg-2);
+    border: 1px solid var(--line); padding: .22rem .5rem; border-radius: 7px; }
+  .clients { margin-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; font-size: .9rem; color: var(--muted); }
+  .clients .lbl { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  .clients b { color: var(--fg); font-weight: 600; }
+
+  /* SERVICES */
+  .cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.1rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem 1.35rem;
+    display: flex; flex-direction: column; gap: .7rem; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+  .card:hover { transform: translateY(-4px); border-color: var(--line-2); background: var(--surface-2); }
+  .card .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(255,106,26,.25); margin-bottom: .3rem; }
+  .card .ic svg { width: 22px; height: 22px; }
+  .card h3 { font-size: 1.1rem; font-weight: 600; }
+  .card p { color: var(--muted); font-size: .9rem; }
+
+  /* SKILLS */
+  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem,5vw,3.5rem); align-items: start; }
+  .bar { margin-bottom: 1.15rem; }
+  .bar-top { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: .45rem; }
+  .bar-top .pct { font-family: var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .track { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--line); }
+  .fill { height: 100%; width: var(--p); border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .fill { animation: grow 1.15s cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes grow { from { width: 0; } to { width: var(--p); } }
+  }
+  .tech-wrap { display: flex; flex-direction: column; gap: 1rem; }
+  .tech-label { font-family: var(--font-mono); font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+  .tech-grid { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .tag { font-family: var(--font-mono); font-size: .82rem; padding: .5rem .85rem; border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--muted); display:inline-flex; align-items:center; gap:.5rem; transition: all .18s ease; }
+  .tag:hover { color: var(--fg); border-color: var(--accent); transform: translateY(-2px); }
+  .tag .d { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+  /* PROJECTS */
+  .proj-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.1rem; }
+  .proj { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.4rem; display: flex; flex-direction: column; gap: .85rem;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease; min-width: 0; }
+  .proj:hover { transform: translateY(-4px); border-color: var(--line-2); background: var(--surface-2); }
+  .proj.feat { grid-column: span 2; background: linear-gradient(135deg, var(--surface-2), var(--surface)); border-color: var(--line-2); }
+  .proj-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .proj-name { display: flex; align-items: center; gap: .6rem; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+  .proj-name .ldot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .status { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+    padding: .3rem .6rem; border-radius: 99px; white-space: nowrap; border: 1px solid; }
+  .status.live { color: var(--accent); border-color: rgba(255,106,26,.4); background: var(--accent-soft); }
+  .status.done { color: #7fd8b4; border-color: rgba(127,216,180,.3); background: rgba(127,216,180,.08); }
+  .status.priv { color: var(--faint); border-color: var(--line-2); background: var(--surface); }
+  .proj p { color: var(--muted); font-size: .92rem; flex: 1; }
+  .proj-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .proj-chips span { font-family: var(--font-mono); font-size: .72rem; color: var(--faint); background: var(--bg-2);
+    border: 1px solid var(--line); padding: .25rem .55rem; border-radius: 7px; }
+  .proj-link { font-size: .85rem; color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: .4rem; align-self: flex-start; }
+  .proj-link.muted { color: var(--faint); }
+  .proj-link svg { width: 15px; height: 15px; }
+
+  /* CONTACT */
+  .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem,5vw,3.5rem); align-items: start; }
+  .contact-copy h2 { font-size: clamp(1.9rem,4.5vw,2.8rem); font-weight: 700; letter-spacing: -.02em; margin-bottom: 1rem; }
+  .contact-copy p { color: var(--muted); margin-bottom: 1.6rem; max-width: 42ch; }
+  .contact-list { display: flex; flex-direction: column; gap: .8rem; }
+  .contact-item { display: flex; align-items: center; gap: .9rem; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: .9rem 1rem; }
+  .contact-item .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); flex: none; }
+  .contact-item .ic svg { width: 18px; height: 18px; }
+  .contact-item .k { font-family: var(--font-mono); font-size: .72rem; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
+  .contact-item .v { font-weight: 500; font-size: .95rem; word-break: break-word; }
+  .contact-item .main { min-width: 0; }
+  .copy-btn { margin-left: auto; background: transparent; border: 1px solid var(--line-2); color: var(--muted);
+    border-radius: 8px; padding: .4rem .6rem; font-size: .78rem; cursor: pointer; font-family: var(--font-mono); transition: all .18s ease; white-space: nowrap; text-decoration: none; }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  form.contact-form { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1.6rem; display: flex; flex-direction: column; gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: .4rem; }
+  .field label { font-size: .82rem; color: var(--muted); font-weight: 500; }
+  .field input, .field textarea { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: .8rem .9rem; color: var(--fg); font-family: var(--font-body); font-size: .95rem; resize: vertical; transition: border-color .18s ease; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-note { font-size: .82rem; color: var(--faint); }
+  .form-note.ok { color: #7fd8b4; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--line); padding-block: 2.4rem; margin-top: 2rem; }
+  .foot-inner { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; justify-content: space-between; }
+  .foot-inner p { color: var(--faint); font-size: .86rem; }
+  .foot-links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+  .foot-links a { color: var(--muted); font-size: .88rem; }
+  .foot-links a:hover { color: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 920px) {
+    nav.links { display: none; }
+    .nav-toggle { display: grid; place-items: center; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-portrait { margin-top: 1rem; width: min(300px, 78vw); }
+    .about-grid, .skills-grid, .contact-grid { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: repeat(2,1fr); }
+    .proj-grid { grid-template-columns: repeat(2,1fr); }
+    .proj.feat { grid-column: span 2; }
+    .stats { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 560px) {
+    .cards { grid-template-columns: 1fr; }
+    .proj-grid { grid-template-columns: 1fr; }
+    .proj.feat { grid-column: span 1; }
+    .row2 { grid-template-columns: 1fr; }
+    .float-chip { display: none; }
+    .exp { grid-template-columns: 1fr; gap: .5rem; }
+    .exp .when { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand">
+      <span class="mark">FN</span>
+      <span>Franck Nz<br><small>ingénieur logiciel</small></span>
+    </a>
+    <nav class="links">
+      <a href="#about">À propos</a>
+      <a href="#experience">Parcours</a>
+      <a href="#skills">Compétences</a>
+      <a href="#projects">Projets</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#contact" class="btn btn-primary" style="padding:.6rem 1.05rem">Me contacter</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div class="wrap" id="mobile-menu">
+    <a href="#about">À propos</a>
+    <a href="#experience">Parcours</a>
+    <a href="#skills">Compétences</a>
+    <a href="#projects">Projets</a>
+    <a href="#contact">Contact</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Ingénieur génie logiciel</span>
+          <h1>Franck<br><span class="ln2">Nz.</span></h1>
+          <p class="role">&gt; <span class="typed" id="typed">Je construis des produits web &amp; mobiles</span></p>
+          <p class="lead">Ingénieur en génie logiciel et développeur full-stack à Brazzaville. Depuis un an, je conçois
+            des plateformes métiers, des APIs de paiement et des applications mobiles, du backend à l'interface.</p>
+          <div class="hero-meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Brazzaville, Congo</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Génie logiciel</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>1 an d'expérience</span>
+          </div>
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">
+              Voir mes projets
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="#experience" class="btn btn-ghost">Mon parcours</a>
+          </div>
+          <div class="socials">
+            <a href="https://github.com/FranckNz05" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/in/franck-treissy-emmanuel-nzoutani-4617b61b2" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.53C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.74V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+            </a>
+            <a href="https://wa.me/242057668371" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.06 24l1.68-6.13A11.86 11.86 0 0 1 .16 11.9C.16 5.33 5.5 0 12.06 0a11.82 11.82 0 0 1 8.41 3.49 11.82 11.82 0 0 1 3.48 8.42c0 6.56-5.34 11.9-11.9 11.9a11.9 11.9 0 0 1-5.69-1.45L.06 24zM6.6 20.13c1.68 1 3.28 1.6 5.45 1.6 5.45 0 9.89-4.43 9.89-9.88a9.82 9.82 0 0 0-2.9-6.99 9.82 9.82 0 0 0-6.98-2.9c-5.46 0-9.9 4.44-9.9 9.89 0 2.27.67 3.87 1.72 5.5l-1 3.63 3.72-.95zm11.4-5.4c-.07-.12-.27-.2-.57-.35-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.07 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.7.25-1.29.18-1.42z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-portrait">
+          <div class="glow-blob"></div>
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+              <circle class="spin" cx="50" cy="50" r="47" fill="none" stroke="var(--line-2)" stroke-width=".5" stroke-dasharray="3 5"/>
+              <circle class="spin-rev" cx="50" cy="50" r="42" fill="none" stroke="rgba(255,106,26,.5)" stroke-width=".6" stroke-dasharray="1 9"/>
+              <g class="spin"><circle class="dot" cx="50" cy="3" r="2"/></g>
+            </svg>
+          </div>
+          <div class="portrait-frame">
+            <img src="portrait.jpg" alt="Portrait de Franck Nzoutani" width="820" height="1229">
+          </div>
+          <div class="float-chip chip-a"><span class="d"></span>Django · React · Flutter</div>
+          <div class="float-chip chip-b"><span class="d"></span>1 an d'expérience</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="n">01</div><div class="l">An d'expérience</div></div>
+        <div class="stat"><div class="n">10+</div><div class="l">Projets &amp; plateformes</div></div>
+        <div class="stat"><div class="n">04</div><div class="l">Entreprises accompagnées</div></div>
+        <div class="stat"><div class="n">2025</div><div class="l">Licence génie logiciel</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">À propos</span>
+        <h2>Construire des produits <span class="accent">qui servent vraiment</span></h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-copy">
+          <p>Je suis <strong>Franck Treissy Emmanuel Nzoutani</strong>, ingénieur en génie logiciel et développeur
+            full-stack basé à Brazzaville, avec <strong>un an d'expérience professionnelle</strong>.</p>
+          <p>J'ai accompagné des organisations comme <strong>AIRTEL Congo</strong> et le <strong>ministère des
+            Finances</strong> dans leur transformation digitale : gestion électronique de documents, APIs de
+            paiement, plateformes RH et applications métiers. Je développe avec <strong>Python et Django</strong>,
+            <strong>FastAPI</strong>, <strong>Laravel</strong>, <strong>ASP.NET / C#</strong>, <strong>React</strong>
+            et <strong>Next.js</strong>, et en mobile avec <strong>Flutter</strong>.</p>
+          <p>Ce qui m'intéresse, c'est le produit fini : une base de code propre, des accès sécurisés, des processus
+            automatisés et des applications qui tiennent la charge en production.</p>
+          <p style="color:var(--faint);font-size:.9rem;">Formation : Licence professionnelle en Génie Logiciel (2025)
+            et BTS Analyse &amp; Programmation (2024), ESGAE.</p>
+        </div>
+        <div class="id-card">
+          <div class="id-row"><span class="k">Nom</span><span class="v">Franck T. E. Nzoutani</span></div>
+          <div class="id-row"><span class="k">Rôle</span><span class="v">Ingénieur logiciel · Full-Stack</span></div>
+          <div class="id-row"><span class="k">Expérience</span><span class="v">1 an</span></div>
+          <div class="id-row"><span class="k">Localisation</span><span class="v">Brazzaville, CG</span></div>
+          <div class="id-row"><span class="k">Langues</span><span class="v">Français, Anglais</span></div>
+          <div class="id-row"><span class="k">Disponibilité</span><span class="v ok">Ouvert aux projets</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" style="background:var(--bg-2);">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Parcours</span>
+        <h2>Expérience <span class="accent">professionnelle</span></h2>
+        <p>Une année de développement full-stack au service d'institutions et d'entreprises congolaises.</p>
+      </div>
+      <div class="timeline">
+        <article class="exp">
+          <div class="when">Oct 2025<br>— présent</div>
+          <div>
+            <h3>Développeur Full-Stack</h3>
+            <div class="org">Agence Congolaise des Systèmes d'Information (ACSI), Brazzaville</div>
+            <p>Conception de plateformes métiers (RH, IT, achats, sécurité) et d'une gestion électronique de
+              documents : numérisation, indexation, archivage, workflows de validation, RBAC et audit des actions.
+              Déploiement sur Microsoft Azure avec pipeline CI/CD.</p>
+            <div class="exp-tags"><span>Django</span><span>PostgreSQL</span><span>Node.js</span><span>Azure</span><span>CI/CD</span></div>
+          </div>
+        </article>
+        <article class="exp">
+          <div class="when">Sept 2025<br>— présent</div>
+          <div>
+            <h3>Développeur Full-Stack</h3>
+            <div class="org">Trace Services Technologies (TST), Brazzaville · télétravail partiel</div>
+            <p>Développement d'APIs de paiement en Django et d'applications ASP.NET : intégration Mobile Money et
+              passerelles locales, gestion du cycle de vie des transactions, webhooks temps réel, sécurisation des
+              échanges et mécanismes de reprise.</p>
+            <div class="exp-tags"><span>Django</span><span>ASP.NET</span><span>Mobile Money</span><span>Webhooks</span></div>
+          </div>
+        </article>
+        <article class="exp">
+          <div class="when">Mai 2025<br>— Sept 2025</div>
+          <div>
+            <h3>Développeur Full-Stack</h3>
+            <div class="org">Conseil Ingénierie Services (CIS), Brazzaville</div>
+            <p>Plateforme de gestion des ressources humaines en Laravel (employés, contrats, congés, paie,
+              performances) et application mobile d'adressage numérique avec géolocalisation. APIs REST sécurisées
+              reliant le web et le mobile.</p>
+            <div class="exp-tags"><span>Laravel</span><span>Flutter</span><span>MySQL</span><span>API REST</span></div>
+          </div>
+        </article>
+        <article class="exp">
+          <div class="when">Missions<br>ponctuelles</div>
+          <div>
+            <h3>Consultant développeur — IT-Tech</h3>
+            <div class="org">Santé &amp; assurances</div>
+            <p>Maintenance évolutive d'un logiciel de gestion hospitalière (patients, dossiers médicaux) et
+              d'applications du secteur des assurances (contrats, sinistres, automatisation des processus),
+              correction d'anomalies critiques et renforcement de la sécurité.</p>
+            <div class="exp-tags"><span>C#</span><span>PHP</span><span>SQL Server</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="clients">
+        <span class="lbl">Ils m'ont fait confiance</span>
+        <span><b>AIRTEL Congo</b></span><span>·</span><span><b>Ministère des Finances</b></span><span>·</span>
+        <span><b>ACSI</b></span><span>·</span><span><b>Trace Services Technologies</b></span><span>·</span>
+        <span><b>ESGAE</b></span><span>·</span><span><b>IT-Tech</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Services</span>
+        <h2>Ce que je <span class="accent">fais</span></h2>
+        <p>De la conception au déploiement, sur toute la chaîne technique.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></div>
+          <h3>Développement Web</h3>
+          <p>Applications complètes avec Django, Laravel ou ASP.NET au backend et React ou Next.js au frontend.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+          <h3>Développement Mobile</h3>
+          <p>Applications Android et iOS en Flutter et Dart, une seule base de code pour les deux plateformes.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg></div>
+          <h3>APIs &amp; Paiements</h3>
+          <p>APIs REST sécurisées, intégrations Mobile Money et passerelles de paiement, webhooks et audit des transactions.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg></div>
+          <h3>Cloud &amp; GED</h3>
+          <p>Gestion électronique de documents, automatisation des processus, déploiement et CI/CD sur Microsoft Azure.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" style="background:var(--bg-2);">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Compétences</span>
+        <h2>Stack &amp; <span class="accent">technologies</span></h2>
+        <p>Les outils que j'utilise au quotidien, pondérés selon ce que j'ai réellement construit.</p>
+      </div>
+      <div class="skills-grid">
+        <div class="bars">
+          <div class="bar"><div class="bar-top"><span>Python · Django · FastAPI</span><span class="pct">90%</span></div><div class="track"><div class="fill" style="--p:90%"></div></div></div>
+          <div class="bar"><div class="bar-top"><span>JavaScript · React · Next.js</span><span class="pct">88%</span></div><div class="track"><div class="fill" style="--p:88%"></div></div></div>
+          <div class="bar"><div class="bar-top"><span>PHP · Laravel</span><span class="pct">82%</span></div><div class="track"><div class="fill" style="--p:82%"></div></div></div>
+          <div class="bar"><div class="bar-top"><span>C# · ASP.NET</span><span class="pct">75%</span></div><div class="track"><div class="fill" style="--p:75%"></div></div></div>
+          <div class="bar"><div class="bar-top"><span>SQL · PostgreSQL · MySQL</span><span class="pct">85%</span></div><div class="track"><div class="fill" style="--p:85%"></div></div></div>
+          <div class="bar"><div class="bar-top"><span>Flutter · Dart</span><span class="pct">76%</span></div><div class="track"><div class="fill" style="--p:76%"></div></div></div>
+        </div>
+        <div class="tech-wrap">
+          <span class="tech-label">// Boîte à outils</span>
+          <div class="tech-grid">
+            <span class="tag"><span class="d" style="background:var(--py)"></span>Python</span>
+            <span class="tag"><span class="d" style="background:#0c9d58"></span>Django</span>
+            <span class="tag"><span class="d" style="background:#05998b"></span>FastAPI</span>
+            <span class="tag"><span class="d" style="background:var(--ts)"></span>TypeScript</span>
+            <span class="tag"><span class="d" style="background:var(--next)"></span>React</span>
+            <span class="tag"><span class="d" style="background:var(--next)"></span>Next.js</span>
+            <span class="tag"><span class="d" style="background:#dd0031"></span>Angular</span>
+            <span class="tag"><span class="d" style="background:var(--php)"></span>Laravel</span>
+            <span class="tag"><span class="d" style="background:var(--cs)"></span>C# · ASP.NET</span>
+            <span class="tag"><span class="d" style="background:var(--dart)"></span>Flutter</span>
+            <span class="tag"><span class="d" style="background:#f29111"></span>MySQL</span>
+            <span class="tag"><span class="d" style="background:#336791"></span>PostgreSQL</span>
+            <span class="tag"><span class="d" style="background:#0078d4"></span>Azure</span>
+            <span class="tag"><span class="d" style="background:#742774"></span>Power Platform</span>
+            <span class="tag"><span class="d" style="background:#0078d4"></span>SharePoint</span>
+            <span class="tag"><span class="d" style="background:#2496ed"></span>Docker</span>
+          </div>
+          <span class="tech-label" style="margin-top:.6rem">// Ce que j'aime faire</span>
+          <p style="color:var(--muted);font-size:.92rem;">Architecturer une plateforme de zéro, sécuriser les accès,
+            automatiser les processus métiers et livrer en production sans casser ce qui tourne déjà.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Projets</span>
+        <h2>Quelques <span class="accent">réalisations</span></h2>
+        <p>Produits personnels et dépôts GitHub, des projets en cours aux applications déjà livrées.</p>
+      </div>
+      <div class="proj-grid">
+
+        <article class="proj feat">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--php)"></span>MokiliEvent</div>
+            <span class="status done">Réalisé</span>
+          </div>
+          <p>Plateforme de billetterie événementielle pour le Congo : vente de billets, paiements multi-passerelles,
+            billets PDF et application mobile. Backend <strong style="color:var(--fg)">Laravel</strong>, app
+            <strong style="color:var(--fg)">Flutter</strong>, en production.</p>
+          <div class="proj-chips"><span>Laravel</span><span>Flutter</span><span>MySQL</span><span>Paiements</span></div>
+          <span class="proj-link muted">Projet privé · en production</span>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:#05998b"></span>E-Signal</div>
+            <span class="status live">En cours</span>
+          </div>
+          <p>Plateforme citoyenne de signalement d'incidents pour Brazzaville : l'app mobile envoie photo, texte et
+            position, une IA classe et route l'alerte vers les services qui la traitent dans un back-office.</p>
+          <div class="proj-chips"><span>FastAPI</span><span>Next.js</span><span>Flutter</span><span>IA</span></div>
+          <span class="proj-link muted">Projet privé · en développement</span>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--dart)"></span>SIPROC Vision</div>
+            <span class="status live">En cours</span>
+          </div>
+          <p>Prototype de vision par ordinateur dans le navigateur : détection en temps réel et contrôle gestuel du PC
+            avec MediaPipe, en React et TypeScript. Tout s'exécute en local.</p>
+          <div class="proj-chips"><span>React</span><span>TypeScript</span><span>MediaPipe</span></div>
+          <span class="proj-link muted">Prototype · local</span>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--ts)"></span>orchi</div>
+            <span class="status live">En cours</span>
+          </div>
+          <p>Application web en TypeScript, architecture conteneurisée avec Docker. Le dépôt le plus actif de mon GitHub.</p>
+          <div class="proj-chips"><span>TypeScript</span><span>Docker</span></div>
+          <a href="https://github.com/FranckNz05/orchi" target="_blank" rel="noopener" class="proj-link">Voir le dépôt
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--ts)"></span>culturparc</div>
+            <span class="status done">Réalisé</span>
+          </div>
+          <p>Culture Parc : billetterie de cinéma construite en Next.js et TypeScript, full front moderne.</p>
+          <div class="proj-chips"><span>Next.js</span><span>TypeScript</span></div>
+          <a href="https://github.com/FranckNz05/culturparc" target="_blank" rel="noopener" class="proj-link">Voir le dépôt
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--ts)"></span>Super_u</div>
+            <span class="status done">Réalisé</span>
+          </div>
+          <p>Application de gestion type e-commerce : frontend en TypeScript et backend Laravel avec vues Blade.</p>
+          <div class="proj-chips"><span>TypeScript</span><span>Laravel</span><span>PHP</span></div>
+          <a href="https://github.com/FranckNz05/Super_u" target="_blank" rel="noopener" class="proj-link">Voir le dépôt
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--dart)"></span>Flix</div>
+            <span class="status done">Réalisé</span>
+          </div>
+          <p>Application mobile de films en Flutter : navigation, catalogue et interface soignée sur Android et iOS.</p>
+          <div class="proj-chips"><span>Flutter</span><span>Dart</span></div>
+          <a href="https://github.com/FranckNz05/Flix" target="_blank" rel="noopener" class="proj-link">Voir le dépôt
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--dart)"></span>Application de scan</div>
+            <span class="status done">Réalisé</span>
+          </div>
+          <p>Application mobile Flutter de numérisation de documents, avec traitement d'image côté natif.</p>
+          <div class="proj-chips"><span>Flutter</span><span>Dart</span><span>C++</span></div>
+          <a href="https://github.com/FranckNz05/Application-de-scanne" target="_blank" rel="noopener" class="proj-link">Voir le dépôt
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--py)"></span>pdf_service</div>
+            <span class="status done">Réalisé</span>
+          </div>
+          <p>Microservice Python de génération de documents PDF, pensé pour être appelé par d'autres apps.</p>
+          <div class="proj-chips"><span>Python</span><span>API</span></div>
+          <a href="https://github.com/FranckNz05/pdf_service" target="_blank" rel="noopener" class="proj-link">Voir le dépôt
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top">
+            <div class="proj-name"><span class="ldot" style="background:var(--html)"></span>esgae-prospectus</div>
+            <span class="status done">Réalisé</span>
+          </div>
+          <p>Prospectus web pour l'ESGAE : site vitrine en HTML présentant l'établissement et ses filières.</p>
+          <div class="proj-chips"><span>HTML</span><span>CSS</span></div>
+          <a href="https://github.com/FranckNz05/esgae-prospectus" target="_blank" rel="noopener" class="proj-link">Voir le dépôt
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </article>
+
+      </div>
+      <div style="margin-top:1.8rem;text-align:center;">
+        <a href="https://github.com/FranckNz05?tab=repositories" target="_blank" rel="noopener" class="btn btn-ghost">
+          Tous les dépôts sur GitHub
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-copy">
+          <span class="eyebrow">Contact</span>
+          <h2 style="margin-top:.9rem;">Construisons quelque chose <span class="accent">ensemble</span></h2>
+          <p>Un projet web ou mobile en tête ? Écrivez-moi, je réponds vite.</p>
+          <div class="contact-list">
+            <div class="contact-item">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+              <div class="main"><div class="k">Email</div><div class="v" id="emailText">francknz05@gmail.com</div></div>
+              <button class="copy-btn" data-copy="francknz05@gmail.com" type="button">Copier</button>
+            </div>
+            <div class="contact-item">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span>
+              <div class="main"><div class="k">Téléphone</div><div class="v" id="phoneText">+242 064 088 868</div></div>
+              <button class="copy-btn" data-copy="+242064088868" type="button">Copier</button>
+            </div>
+            <div class="contact-item">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M.06 24l1.68-6.13A11.86 11.86 0 0 1 .16 11.9C.16 5.33 5.5 0 12.06 0a11.82 11.82 0 0 1 8.41 3.49 11.82 11.82 0 0 1 3.48 8.42c0 6.56-5.34 11.9-11.9 11.9a11.9 11.9 0 0 1-5.69-1.45L.06 24zM6.6 20.13c1.68 1 3.28 1.6 5.45 1.6 5.45 0 9.89-4.43 9.89-9.88a9.82 9.82 0 0 0-2.9-6.99 9.82 9.82 0 0 0-6.98-2.9c-5.46 0-9.9 4.44-9.9 9.89 0 2.27.67 3.87 1.72 5.5l-1 3.63 3.72-.95zm11.4-5.4c-.07-.12-.27-.2-.57-.35-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.07 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.7.25-1.29.18-1.42z"/></svg></span>
+              <div class="main"><div class="k">WhatsApp</div><div class="v">+242 057 668 371</div></div>
+              <a class="copy-btn" href="https://wa.me/242057668371" target="_blank" rel="noopener">Ouvrir</a>
+            </div>
+            <div class="contact-item">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.53C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.74V1.73C24 .77 23.2 0 22.22 0z"/></svg></span>
+              <div class="main"><div class="k">LinkedIn</div><div class="v">Franck Treissy Emmanuel Nzoutani</div></div>
+              <a class="copy-btn" href="https://www.linkedin.com/in/franck-treissy-emmanuel-nzoutani-4617b61b2" target="_blank" rel="noopener">Ouvrir</a>
+            </div>
+            <div class="contact-item">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+              <div class="main"><div class="k">Localisation</div><div class="v">Brazzaville, Congo</div></div>
+            </div>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contactForm" novalidate>
+          <div class="row2">
+            <div class="field"><label for="cf-name">Nom</label><input id="cf-name" name="name" type="text" placeholder="Votre nom" required></div>
+            <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" placeholder="vous@exemple.com" required></div>
+          </div>
+          <div class="field"><label for="cf-subject">Sujet</label><input id="cf-subject" name="subject" type="text" placeholder="Projet web, app mobile…"></div>
+          <div class="field"><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="4" placeholder="Décrivez votre projet en quelques lignes" required></textarea></div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center;">
+            Préparer mon message
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          </button>
+          <p class="form-note" id="formNote">Le message est copié dans le presse-papiers, prêt à être collé dans un email à francknz05@gmail.com.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <p>© 2026 Franck Treissy Emmanuel Nzoutani — Ingénieur génie logiciel, Brazzaville</p>
+    <div class="foot-links">
+      <a href="#about">À propos</a>
+      <a href="#projects">Projets</a>
+      <a href="https://github.com/FranckNz05" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/franck-treissy-emmanuel-nzoutani-4617b61b2" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu
+  (function(){
+    var t = document.getElementById('navToggle');
+    var m = document.getElementById('mobile-menu');
+    if (t && m) {
+      t.addEventListener('click', function(){
+        var open = m.style.display === 'flex';
+        m.style.display = open ? 'none' : 'flex';
+        t.setAttribute('aria-expanded', String(!open));
+        t.textContent = open ? '☰' : '✕';
+      });
+      m.querySelectorAll('a').forEach(function(a){
+        a.addEventListener('click', function(){ m.style.display='none'; t.textContent='☰'; t.setAttribute('aria-expanded','false'); });
+      });
+    }
+  })();
+
+  // Typed roles
+  (function(){
+    var el = document.getElementById('typed');
+    if (!el) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var roles = ['Je construis des produits web & mobiles','Python · Django · FastAPI','React · Next.js · Laravel','Flutter pour le mobile','Ingénieur génie logiciel'];
+    var ri = 0, ci = 0, del = false;
+    function tick(){
+      var full = roles[ri];
+      if (!del) {
+        el.textContent = full.slice(0, ++ci);
+        if (ci === full.length) { del = true; return setTimeout(tick, 1600); }
+      } else {
+        el.textContent = full.slice(0, --ci);
+        if (ci === 0) { del = false; ri = (ri + 1) % roles.length; }
+      }
+      setTimeout(tick, del ? 32 : 60);
+    }
+    el.textContent = '';
+    setTimeout(tick, 600);
+  })();
+
+  // Copy buttons (email, phone)
+  (function(){
+    document.querySelectorAll('.copy-btn[data-copy]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var val = b.getAttribute('data-copy');
+        function done(){ var o=b.textContent; b.textContent='Copié ✓'; setTimeout(function(){ b.textContent=o; }, 1600); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done).catch(done);
+        } else { done(); }
+      });
+    });
+  })();
+
+  // Contact form -> compose + copy
+  (function(){
+    var f = document.getElementById('contactForm');
+    var note = document.getElementById('formNote');
+    if (!f) return;
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      var name=f.name.value.trim(), email=f.email.value.trim(), subject=f.subject.value.trim(), msg=f.message.value.trim();
+      if (!name || !email || !msg) { note.className='form-note'; note.textContent='Merci de remplir le nom, l’email et le message.'; return; }
+      var text='De : '+name+' <'+email+'>\nSujet : '+(subject||'Prise de contact')+'\n\n'+msg;
+      function ok(){ note.className='form-note ok'; note.textContent='Message copié ✓ — collez-le dans un email à francknz05@gmail.com'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(function(){ note.className='form-note'; note.textContent='Écrivez-moi directement à francknz05@gmail.com'; });
+      } else { note.className='form-note'; note.textContent='Écrivez-moi directement à francknz05@gmail.com'; }
+    });
+  })();
+</script>
+</body>
+</html>
